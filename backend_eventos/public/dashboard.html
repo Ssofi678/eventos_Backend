@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Dashboard Reservas</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        background: #f4f6f9;
+    }
+
+    header {
+        background: #4facfe;
+        color: white;
+        padding: 15px;
+        text-align: center;
+        font-size: 22px;
+        font-weight: bold;
+    }
+
+    .container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        padding: 20px;
+    }
+
+    .card {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+        margin-top: 0;
+        color: #333;
+    }
+
+    input {
+        width: 100%;
+        padding: 10px;
+        margin: 6px 0;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+    }
+
+    button {
+        width: 100%;
+        padding: 10px;
+        margin-top: 10px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    .btn-create {
+        background: #4facfe;
+        color: white;
+    }
+
+    .btn-create:hover {
+        background: #007bff;
+    }
+
+    .btn-view {
+        background: #28a745;
+        color: white;
+    }
+
+    .btn-view:hover {
+        background: #1e7e34;
+    }
+
+    .booking {
+        background: #f8f9fa;
+        padding: 10px;
+        margin: 8px 0;
+        border-radius: 8px;
+        border-left: 4px solid #4facfe;
+    }
+</style>
+</head>
+
+<body>
+
+<header>
+    Sistema de Reservas
+</header>
+
+<div class="container">
+
+    <!-- CREAR -->
+    <div class="card">
+        <h2>Crear Reserva</h2>
+
+        <input id="cliente" placeholder="Cliente">
+        <input id="telefono" placeholder="Teléfono">
+        <input id="fecha" type="date">
+        <input id="hora" type="time">
+        <input id="lugar" placeholder="Lugar">
+        <input id="tipoEvento" placeholder="Tipo evento">
+        <input id="duracion" placeholder="Duración">
+        <input id="precio" placeholder="Precio">
+
+        <button class="btn-create" onclick="crearBooking()">
+            Crear Booking
+        </button>
+    </div>
+
+    <!-- CONSULTAR -->
+    <div class="card">
+        <h2>Reservas</h2>
+
+        <button class="btn-view" onclick="verBookings()">
+            Cargar Reservas
+        </button>
+
+        <div id="lista"></div>
+    </div>
+
+</div>
+
+<script>
+async function crearBooking() {
+    const data = {
+        cliente: document.getElementById("cliente").value,
+        telefono: document.getElementById("telefono").value,
+        fecha: document.getElementById("fecha").value,
+        hora: document.getElementById("hora").value,
+        lugar: document.getElementById("lugar").value,
+        tipoEvento: document.getElementById("tipoEvento").value,
+        duracion: document.getElementById("duracion").value,
+        precio: document.getElementById("precio").value
+    };
+
+    const res = await fetch("/api/bookings", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(data)
+    });
+
+    const result = await res.json();
+    alert(result.message);
+}
+
+async function verBookings() {
+    const res = await fetch("/api/bookings");
+    const data = await res.json();
+
+    const lista = document.getElementById("lista");
+    lista.innerHTML = "";
+
+    data.forEach(b => {
+        lista.innerHTML += `
+             <h3>👤 ${b.cliente}</h3>
+
+                <p>📞 <b>Teléfono:</b> ${b.telefono}</p>
+                <p>📅 <b>Fecha:</b> ${b.fecha}</p>
+                <p>⏰ <b>Hora:</b> ${b.hora}</p>
+                <p>📍 <b>Lugar:</b> ${b.lugar}</p>
+                <p>🎉 <b>Evento:</b> ${b.tipoEvento}</p>
+                <p>⏱️ <b>Duración:</b> ${b.duracion}</p>
+                <p>💰 <b>Precio:</b> $${b.precio}</p>
+                <p>📌 <b>Estado:</b> ${b.estado}</p>
+
+            </div>
+            <div> </div>
+        `;
+    });
+}
+</script>
+
+</body>
+</html>
