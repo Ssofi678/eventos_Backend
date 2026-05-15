@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+<meta charset="UTF-8">
+<title>Reservas</title>
+
+<style>
+
+body{
+    font-family:Arial,sans-serif;
+    margin:0;
+    background:#f4f6f9;
+}
+
+header{
+    background:#4facfe;
+    color:white;
+    padding:15px;
+    text-align:center;
+    font-size:24px;
+    font-weight:bold;
+}
+
+.container{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+    padding:20px;
+}
+
+.card{
+    background:white;
+    padding:20px;
+    border-radius:12px;
+    box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+
+input{
+    width:100%;
+    padding:10px;
+    margin:6px 0;
+    border-radius:8px;
+    border:1px solid #ccc;
+}
+
+button{
+    width:100%;
+    padding:10px;
+    margin-top:10px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    color:white;
+    font-weight:bold;
+}
+
+.btn-create{
+    background:#4facfe;
+}
+
+.btn-payment{
+    background:#007bff;
+    color:white;
+}
+
+.btn-view{
+    background:#28a745;
+}
+
+.btn-edit{
+    background:orange;
+}
+
+.btn-delete{
+    background:crimson;
+}
+
+.btn-back{
+    background:#222;
+}
+
+.booking{
+    background:#f8f9fa;
+    padding:15px;
+    margin-top:10px;
+    border-radius:10px;
+    border-left:4px solid #4facfe;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    Gestión de Reservas
+</header>
+
+<div style="padding:20px;">
+
+<button
+class="btn-back"
+onclick="window.location.href='dashboard.html'">
+
+← Volver al Dashboard
+
+</button>
+
+</div>
+
+<div class="container">
+
+<!-- CREAR -->
+
+<div class="card">
+
+<h2>Crear Reserva</h2>
+
+<input id="cliente" placeholder="Cliente">
+
+<input id="telefono" placeholder="Teléfono">
+
+<input id="fecha" type="date">
+
+<input id="hora" type="time">
+
+<input id="lugar" placeholder="Lugar">
+
+<input id="tipoEvento" placeholder="Tipo evento">
+
+<input id="genero" placeholder="Género musical">
+
+<input id="duracion" placeholder="Duración">
+
+<input id="precio" placeholder="Precio">
+
+<button
+class="btn-create"
+onclick="crearBooking()">
+
+Crear Reserva
+
+</button>
+
+</div>
+
+<!-- RESERVAS -->
+
+<div class="card">
+
+<h2>Reservas</h2>
+
+<button
+class="btn-view"
+onclick="verBookings()">
+
+Cargar Reservas
+
+</button>
+
+<div id="lista"></div>
+
+</div>
+
+</div>
+
+<script>
+
+async function crearBooking(){
+
+const data={
+
+cliente:
+document.getElementById("cliente").value,
+
+telefono:
+document.getElementById("telefono").value,
+
+fecha:
+document.getElementById("fecha").value,
+
+hora:
+document.getElementById("hora").value,
+
+lugar:
+document.getElementById("lugar").value,
+
+tipoEvento:
+document.getElementById("tipoEvento").value,
+
+genero:
+document.getElementById("genero").value,
+
+duracion:
+document.getElementById("duracion").value,
+
+precio:
+document.getElementById("precio").value
+
+};
+
+const res=await fetch("/api/v1/bookings",{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify(data)
+
+});
+
+const result=await res.json();
+
+alert(result.message);
+
+verBookings();
+
+}
+
+async function verBookings(){
+
+const res=
+await fetch("/api/v1/bookings");
+
+const data=
+await res.json();
+
+const bookings=data.bookings;
+
+const lista=
+document.getElementById("lista");
+
+lista.innerHTML="";
+
+bookings.forEach(b=>{
+
+lista.innerHTML+=`
+
+<div class="booking">
+
+<h3>👤 ${b.cliente}</h3>
+
+<p>
+📞 <b>Teléfono:</b>
+${b.telefono}
+</p>
+
+<p>
+📅 <b>Fecha:</b>
+${b.fecha}
+</p>
+
+<p>
+⏰ <b>Hora:</b>
+${b.hora}
+</p>
+
+<p>
+📍 <b>Lugar:</b>
+${b.lugar}
+</p>
+
+<p>
+🎉 <b>Evento:</b>
+${b.tipoEvento}
+</p>
+
+<p>
+🎵 <b>Género:</b>
+${b.genero}
+</p>
+
+<p>
+⏱️ <b>Duración:</b>
+${b.duracion}
+</p>
+
+<p>
+💰 <b>Precio:</b>
+$${b.precio}
+</p>
+
+<p>
+📌 <b>Estado:</b>
+${b.estado}
+</p>
+
+<p>
+🎤 <b>Artista:</b>
+${b.artistaAsignado || "Sin asignar"}
+</p>
+
+<p>
+🎼 <b>Géneros artista:</b>
+
+${
+b.generosArtista
+? b.generosArtista.join(", ")
+: "No disponible"
+}
+
+</p>
+
+<p>
+💳 <b>Estado pago:</b>
+${b.estadoPago || "Pendiente"}
+</p>
+
+<p>
+💵 <b>Abonado:</b>
+$${b.abonado || 0}
+</p>
+
+<p>
+🧾 <b>Pendiente:</b>
+
+$${(b.precio || 0) - (b.abonado || 0)}
+
+</p>
+
+<button
+class="btn-payment"
+onclick="registrarPago('${b._id}')">
+
+💳 Registrar Abono
+
+</button>
+
+<button
+class="btn-edit"
+onclick="editarReserva('${b._id}')">
+
+✏️ Editar
+
+</button>
+
+<button
+class="btn-delete"
+onclick="eliminarReserva('${b._id}')">
+
+🗑️ Eliminar
+
+</button>
+
+</div>
+
+`;
+
+});
+
+}
+
+async function registrarPago(bookingId){
+
+const amount=
+prompt("Ingrese valor abonado");
+
+if(!amount) return;
+
+await fetch("/api/v1/payments",{
+
+method:"POST",
+
+headers:{
+
+   "Content-Type":"application/json",
+
+   Authorization:
+   `Bearer ${localStorage.getItem("token")}`
+
+},
+
+body:JSON.stringify({
+
+bookingId,
+
+amount,
+
+status:"abonado",
+
+method:"Efectivo"
+
+})
+
+});
+
+await fetch(
+`/api/v1/bookings/${bookingId}/payment`,
+{
+
+method:"PUT",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify({
+amount
+})
+
+}
+
+);
+
+alert("Pago registrado");
+
+verBookings();
+
+}
+
+async function editarReserva(id){
+
+const nuevoEstado=
+prompt("Nuevo estado:");
+
+if(!nuevoEstado) return;
+
+await fetch(
+`/api/v1/bookings/${id}`,
+{
+
+method:"PUT",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify({
+estado:nuevoEstado
+})
+
+}
+
+);
+
+alert("Reserva actualizada");
+
+verBookings();
+
+}
+
+async function eliminarReserva(id){
+
+const confirmar=
+confirm("¿Eliminar reserva?");
+
+if(!confirmar) return;
+
+await fetch(
+`/api/v1/bookings/${id}`,
+{
+method:"DELETE"
+}
+);
+
+alert("Reserva eliminada");
+
+verBookings();
+
+}
+
+</script>
+
+</body>
+</html>

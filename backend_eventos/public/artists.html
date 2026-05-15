@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+<meta charset="UTF-8">
+<title>Artistas</title>
+
+<style>
+
+body{
+    font-family:Arial,sans-serif;
+    margin:0;
+    background:#f4f6f9;
+}
+
+header{
+    background:#222;
+    color:white;
+    padding:15px;
+    text-align:center;
+    font-size:24px;
+    font-weight:bold;
+}
+
+.container{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+    padding:20px;
+}
+
+.card{
+    background:white;
+    padding:20px;
+    border-radius:12px;
+    box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+
+input{
+    width:100%;
+    padding:10px;
+    margin:6px 0;
+    border-radius:8px;
+    border:1px solid #ccc;
+    box-sizing:border-box;
+}
+
+button{
+    width:100%;
+    padding:10px;
+    margin-top:10px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    color:white;
+    font-weight:bold;
+}
+
+.btn-create{
+    background:#4facfe;
+}
+
+.btn-view{
+    background:#28a745;
+}
+
+.btn-edit{
+    background:orange;
+}
+
+.btn-delete{
+    background:crimson;
+}
+
+.btn-back{
+    background:#222;
+}
+
+.artist{
+    background:#f8f9fa;
+    padding:15px;
+    margin-top:10px;
+    border-radius:10px;
+    border-left:4px solid #4facfe;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    Gestión de Artistas
+</header>
+
+<div style="padding:20px;">
+
+<button
+class="btn-back"
+onclick="window.location.href='dashboard.html'">
+
+← Volver al Dashboard
+
+</button>
+
+</div>
+
+<div class="container">
+
+<!-- CREAR ARTISTA -->
+
+<div class="card">
+
+<h2>Crear Artista</h2>
+
+<input
+id="name"
+placeholder="Nombre">
+
+<input
+id="phone"
+placeholder="Teléfono">
+
+<input
+id="genres"
+placeholder="Géneros separados por coma">
+
+<input
+id="eventTypes"
+placeholder="Tipos de evento separados por coma">
+
+<button
+class="btn-create"
+onclick="crearArtista()">
+
+Crear Artista
+
+</button>
+
+</div>
+
+<!-- LISTAR ARTISTAS -->
+
+<div class="card">
+
+<h2>Artistas</h2>
+
+<button
+class="btn-view"
+onclick="verArtistas()">
+
+Cargar Artistas
+
+</button>
+
+<div id="lista"></div>
+
+</div>
+
+</div>
+
+<script>
+
+async function crearArtista(){
+
+const genresInput =
+document.getElementById("genres").value;
+
+const eventTypesInput =
+document.getElementById("eventTypes").value;
+
+const genres =
+genresInput.split(",");
+
+const eventTypes =
+eventTypesInput.split(",");
+
+const data = {
+
+    name:
+    document.getElementById("name").value,
+
+    phone:
+    document.getElementById("phone").value,
+
+    genres,
+
+    eventTypes,
+
+    available:true
+};
+
+const res = await fetch("/api/v1/artists", {
+
+    method:"POST",
+
+    headers:{
+
+        "Content-Type":"application/json",
+
+        Authorization:
+        `Bearer ${localStorage.getItem("token")}`
+    },
+
+    body: JSON.stringify(data)
+});
+
+const result = await res.json();
+
+alert(result.message);
+
+verArtistas();
+}
+
+async function verArtistas(){
+
+const res =
+await fetch("/api/v1/artists", {
+
+    headers:{
+
+        Authorization:
+        `Bearer ${localStorage.getItem("token")}`
+    }
+});
+
+const artistas =
+await res.json();
+
+const lista =
+document.getElementById("lista");
+
+lista.innerHTML = "";
+
+artistas.forEach(a => {
+
+lista.innerHTML += `
+
+<div class="artist">
+
+<h3>🎤 ${a.name}</h3>
+
+<p>
+📞 <b>Teléfono:</b>
+${a.phone}
+</p>
+
+<p>
+🎼 <b>Géneros:</b>
+
+${a.genres
+? a.genres.join(", ")
+: "No definidos"}
+
+</p>
+
+<p>
+🎉 <b>Tipos evento:</b>
+
+${a.eventTypes
+? a.eventTypes.join(", ")
+: "No definidos"}
+
+</p>
+
+<p>
+📌 <b>Disponible:</b>
+
+${a.available
+? "Sí"
+: "No"}
+
+</p>
+
+<button
+class="btn-edit"
+onclick="editarArtista('${a._id}')">
+
+✏️ Editar
+
+</button>
+
+<button
+class="btn-delete"
+onclick="eliminarArtista('${a._id}')">
+
+🗑️ Eliminar
+
+</button>
+
+</div>
+
+`;
+
+});
+
+}
+
+async function editarArtista(id){
+
+const nuevoTelefono =
+prompt("Nuevo teléfono:");
+
+if(!nuevoTelefono) return;
+
+await fetch(`/api/v1/artists/${id}`, {
+
+    method:"PUT",
+
+    headers:{
+
+        "Content-Type":"application/json",
+
+        Authorization:
+        `Bearer ${localStorage.getItem("token")}`
+    },
+
+    body: JSON.stringify({
+
+        phone:nuevoTelefono
+    })
+});
+
+alert("Artista actualizado");
+
+verArtistas();
+}
+
+async function eliminarArtista(id){
+
+const confirmar =
+confirm("¿Eliminar artista?");
+
+if(!confirmar) return;
+
+await fetch(`/api/v1/artists/${id}`, {
+
+    method:"DELETE",
+
+    headers:{
+
+        Authorization:
+        `Bearer ${localStorage.getItem("token")}`
+    }
+});
+
+alert("Artista eliminado");
+
+verArtistas();
+}
+
+</script>
+
+</body>
+</html>
